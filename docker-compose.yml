@@ -1,7 +1,22 @@
 version: '3.8'
 
 services:
-  # PostgreSQL database with PostGIS extensions for spatial plot coordinates
+  # MySQL database for secure User Credentials and Authentication records
+  mysql-db:
+    image: mysql:latest
+    container_name: archura-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: Password123!
+      MYSQL_DATABASE: archura_auth
+    ports:
+      - "3307:3306" # Mapped to 3307 to prevent port conflicts with host mysql
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - archura-network
+    restart: always
+
+  # PostgreSQL database with PostGIS extensions for spatial plot coordinates (Planning service)
   postgres-db:
     image: postgis/postgis:15-3.3
     container_name: archura-postgres
@@ -17,7 +32,7 @@ services:
       - archura-network
     restart: always
 
-  # pgAdmin web dashboard to monitor database tables and geometry coordinates
+  # pgAdmin web dashboard to monitor PostgreSQL tables and geometry coordinates
   pgadmin:
     image: dpage/pgadmin4:latest
     container_name: archura-pgadmin
@@ -45,6 +60,8 @@ services:
     restart: always
 
 volumes:
+  mysql_data:
+    driver: local
   postgres_data:
     driver: local
   redis_data:
