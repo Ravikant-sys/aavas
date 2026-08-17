@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  # PostgreSQL database with PostGIS extensions for spatial plot coordinates
+  postgres-db:
+    image: postgis/postgis:15-3.3
+    container_name: archura-postgres
+    environment:
+      POSTGRES_USER: archura_admin
+      POSTGRES_PASSWORD: Password123!
+      POSTGRES_DB: archura_blueprint
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - archura-network
+    restart: always
+
+  # pgAdmin web dashboard to monitor database tables and geometry coordinates
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: archura-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@archura3d.com
+      PGADMIN_DEFAULT_PASSWORD: AdminPassword123!
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres-db
+    networks:
+      - archura-network
+    restart: always
+
+  # Redis server for caching layout meshes and executing API Gateway rate limiting
+  redis-cache:
+    image: redis:7.0-alpine
+    container_name: archura-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - archura-network
+    restart: always
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  archura-network:
+    driver: bridge

@@ -1,0 +1,28 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: auth-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/archura_blueprint
+    username: archura_admin
+    password: Password123!
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://localhost:8761/eureka/
+
+# Custom JWT configuration parameters
+jwt:
+  secret: 9a4f2c8d3b7a1e5f8g2h6j3k9l0m7n4o1p5q8r2s9t3u7v1w6x2y0z3a4b6c8d9e
+  expiration: 86400000 # 24 hours in milliseconds
